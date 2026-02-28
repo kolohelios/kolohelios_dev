@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why every infrastructure decision is a design decision &mdash; Pacific</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ─── Header ──────────────────────────────────── -->
+  <header class="site-header">
+    <div class="wrap">
+      <div class="site-id">
+        <a href="index.html" class="site-name">Pacific</a>
+        <span class="site-tagline">Systems, design &amp; coastal thinking</span>
+      </div>
+      <button class="menu-toggle" aria-label="Menu" onclick="document.querySelector('nav').classList.toggle('open')">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h14M4 11h14M4 16h14"/></svg>
+      </button>
+      <nav>
+        <a href="index.html">Posts</a>
+        <a href="#">Tags</a>
+        <a href="#">About</a>
+        <a href="#" class="rss">RSS</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ─── Post header ───────────────────────────── -->
+    <div class="wrap">
+      <div class="post-header">
+        <a href="index.html" class="back-link">&larr; All posts</a>
+        <h1>Why every infrastructure decision is a design decision</h1>
+        <div class="post-meta">
+          <span>Jan 12, 2026</span>
+          <span class="sep">&middot;</span>
+          <span>9 min read</span>
+          <span class="sep">&middot;</span>
+          <span class="tag tag--sage">systems</span>
+          <span class="tag tag--link">design</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Article body ──────────────────────────── -->
+    <article class="article-body">
+
+      <p>There is a comfortable fiction in our industry that infrastructure lives below the product. The plumbing. The invisible layer. Teams build dashboards to monitor it and runbooks to fix it, but rarely does anyone ask whether the infrastructure itself <em>designed well</em> for the people who depend on it.</p>
+
+      <p>I think that framing is wrong, and I think it costs us more than we realize.</p>
+
+      <h2>The retry policy is a UX decision</h2>
+
+      <p>Consider a simple example: an API gateway that retries failed upstream requests. The retry count, the backoff curve, the timeout ceiling &mdash; these are typically set by an SRE or platform engineer, and they feel purely operational. But each parameter shapes what the end user experiences.</p>
+
+      <p>A generous retry policy with exponential backoff may keep error rates low in a dashboard, but it also means a user staring at a spinner for eight seconds before the request finally lands. A tight timeout with no retries surfaces errors quickly, which can feel worse in aggregate metrics but often feels <em>better</em> to the person holding the phone.</p>
+
+      <blockquote>
+        <p>The infrastructure does not exist beneath the product. It <em>is</em> the product, experienced through a different lens.</p>
+      </blockquote>
+
+      <p>Neither policy is universally correct. The point is that choosing between them is a design decision, not an ops decision. It requires understanding what the user is doing when that request fires, how tolerant they are of latency versus errors, and what the downstream recovery path looks like.</p>
+
+      <h2>Queue depth as information architecture</h2>
+
+      <p>Another example. You are building an event-driven system and you need to decide how deep your processing queue can grow before you start applying backpressure. This feels like a capacity planning question. And it is. But it is also a question about information freshness.</p>
+
+      <p>If your queue is deep and your consumers are slow, the data a user sees in the UI might be minutes old. In some products that is fine. In others &mdash; collaborative editing, financial dashboards, logistics tracking &mdash; it is a dealbreaker. The queue depth directly determines the temporal accuracy of the interface.</p>
+
+      <pre><code># A simple backpressure check
+if queue.depth > MAX_ACCEPTABLE_LAG:
+    producer.pause()
+    alert("Consumer falling behind — data freshness degraded")
+    metrics.increment("backpressure.applied")</code></pre>
+
+      <p>You can add a comment in the code that says <code>MAX_ACCEPTABLE_LAG</code> is an infrastructure constant, but it is really a product requirement wearing a systems hat.</p>
+
+      <h3>Making it explicit</h3>
+
+      <p>The fix is not to have designers set retry policies or product managers tune queue depths. The fix is to make the product implications of infrastructure choices explicit and visible. A few things that help:</p>
+
+      <ul>
+        <li><strong>Shared language.</strong> When the platform team says "p99 latency" and the product team says "perceived speed," they are often talking about the same thing. Bridge the vocabulary.</li>
+        <li><strong>Latency budgets.</strong> Allocate a total time budget for a user action and let infrastructure and application teams split it collaboratively.</li>
+        <li><strong>User-facing SLOs.</strong> Instead of "API availability 99.95%", try "a user can complete checkout without seeing an error 99.9% of the time." The infrastructure work is the same, but the framing changes what you optimize for.</li>
+        <li><strong>Design reviews for infra changes.</strong> Not every change, but any change that alters latency, freshness, or failure modes should get a quick product sanity check.</li>
+      </ul>
+
+      <h2>The database migration nobody talked about</h2>
+
+      <p>Last year I worked on a migration from a single Postgres instance to a read-replica topology spread across three regions. The motivation was straightforward: reduce read latency for users in Europe and Asia. Classic infra project.</p>
+
+      <p>What we did not anticipate was the replication lag. Writes hit the primary in <code>us-west-2</code>, and replicas in Frankfurt and Tokyo lagged by 50&ndash;200ms under normal load. That meant a user in Berlin could update their profile, refresh the page, and see stale data. The infrastructure was working exactly as designed. The user experience was broken.</p>
+
+      <p>We ended up implementing read-your-writes consistency by routing a user's reads to the primary for a short window after any write. It was a small amount of code, but it required understanding the product flow &mdash; something that would have been obvious in a design review but was invisible in the migration plan.</p>
+
+      <hr>
+
+      <h2>Closing thought</h2>
+
+      <p>Every system has a user, even if that user is another system. The choices you make about how data flows, how failures propagate, and how load is managed are design choices. They deserve the same care, the same user empathy, and the same scrutiny we give to the pixels on screen.</p>
+
+      <p>The infrastructure is not below the product. It <em>is</em> the product.</p>
+
+    </article>
+
+    <!-- ─── Post nav ──────────────────────────────── -->
+    <nav class="post-nav">
+      <a href="post.html" class="prev">
+        <span>&larr; Previous</span>
+        Running Postgres at the edge
+      </a>
+      <a href="post.html" class="next">
+        <span>Next &rarr;</span>
+        Small interfaces, deep modules
+      </a>
+    </nav>
+
+    <!-- ─── Author card ───────────────────────────── -->
+    <div class="author-card">
+      <div class="author-card-inner">
+        <div class="author-avatar">J</div>
+        <div>
+          <div class="name">Written by J. Edwards</div>
+          <div class="bio">Building infrastructure on the Pacific coast. Writing about systems, design, and the overlap between them.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ─── Footer ──────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>&copy; 2026 Pacific</span>
+      <a href="#">RSS Feed</a>
+    </div>
+  </footer>
+
+</body>
+</html>

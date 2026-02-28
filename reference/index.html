@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pacific &mdash; Writing on systems, design &amp; craft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ─── Header ──────────────────────────────────── -->
+  <header class="site-header">
+    <div class="wrap">
+      <div class="site-id">
+        <a href="index.html" class="site-name">Pacific</a>
+        <span class="site-tagline">Systems, design &amp; coastal thinking</span>
+      </div>
+      <button class="menu-toggle" aria-label="Menu" onclick="document.querySelector('nav').classList.toggle('open')">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h14M4 11h14M4 16h14"/></svg>
+      </button>
+      <nav>
+        <a href="index.html">Posts</a>
+        <a href="#">Tags</a>
+        <a href="#">About</a>
+        <a href="#" class="rss">RSS</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ─── Hero ────────────────────────────────── -->
+    <section class="hero">
+      <div class="wrap">
+        <h1>Thinking in systems,<br>building with intention</h1>
+        <p>Notes on infrastructure, interface design, and the slow work of making things that hold up over time.</p>
+        <div class="subscribe-row">
+          <input type="email" placeholder="you@example.com" aria-label="Email address">
+          <button type="button">Subscribe</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Content grid ────────────────────────── -->
+    <div class="wrap">
+      <div class="content-grid">
+
+        <!-- Posts column -->
+        <div class="post-list">
+
+          <!-- Featured post -->
+          <article class="post-card post-card--featured">
+            <div class="featured-label">Featured</div>
+            <div class="tags">
+              <span class="tag tag--sage">systems</span>
+              <span class="tag tag--link">design</span>
+            </div>
+            <div class="meta">Jan 12, 2026 &middot; 9 min read</div>
+            <h3><a href="post.html">Why every infrastructure decision is a design decision</a></h3>
+            <p class="excerpt">The line between ops and product is thinner than we think. When you choose a queue depth or a retry policy, you are shaping the user experience just as much as any button color ever could.</p>
+            <div class="cta-row">
+              <a href="post.html" class="cta-primary">Read more &rarr;</a>
+              <a href="post.html" class="cta-secondary">Start here</a>
+            </div>
+          </article>
+
+          <!-- Post 2 -->
+          <article class="post-card">
+            <div class="tags">
+              <span class="tag tag--coho">infra</span>
+            </div>
+            <div class="meta">Jan 5, 2026 &middot; 6 min read</div>
+            <h3><a href="post.html">Running Postgres at the edge: what actually works</a></h3>
+            <p class="excerpt">After six months of running read replicas in four regions, here is what I would keep and what I would throw away if I started over tomorrow.</p>
+          </article>
+
+          <!-- Post 3 -->
+          <article class="post-card">
+            <div class="tags">
+              <span class="tag tag--sage">systems</span>
+              <span class="tag tag--default">notes</span>
+            </div>
+            <div class="meta">Dec 28, 2025 &middot; 4 min read</div>
+            <h3><a href="post.html">Small interfaces, deep modules</a></h3>
+            <p class="excerpt">John Ousterhout's idea is simple but hard to internalize: the best modules hide complexity behind narrow APIs. A few examples from recent refactors.</p>
+          </article>
+
+          <!-- Post 4 -->
+          <article class="post-card">
+            <div class="tags">
+              <span class="tag tag--link">design</span>
+            </div>
+            <div class="meta">Dec 14, 2025 &middot; 5 min read</div>
+            <h3><a href="post.html">The typography stack I keep coming back to</a></h3>
+            <p class="excerpt">Inter for chrome, Source Serif for long reads, monospace for code. Why this combination works and how I set the scale.</p>
+          </article>
+
+          <!-- Post 5 -->
+          <article class="post-card">
+            <div class="tags">
+              <span class="tag tag--coho">infra</span>
+              <span class="tag tag--sage">systems</span>
+            </div>
+            <div class="meta">Nov 30, 2025 &middot; 7 min read</div>
+            <h3><a href="post.html">Observability without the bill shock</a></h3>
+            <p class="excerpt">Structured logs, a lightweight metrics pipeline, and a single Grafana board replaced our $2k/month vendor stack. Here is the playbook.</p>
+          </article>
+
+          <!-- Post 6 -->
+          <article class="post-card">
+            <div class="tags">
+              <span class="tag tag--default">notes</span>
+            </div>
+            <div class="meta">Nov 18, 2025 &middot; 3 min read</div>
+            <h3><a href="post.html">On keeping a lab notebook</a></h3>
+            <p class="excerpt">The habit of writing down what you tried, what failed, and what you still do not understand. It compounds faster than you expect.</p>
+          </article>
+
+          <!-- Post 7 -->
+          <article class="post-card">
+            <div class="tags">
+              <span class="tag tag--link">design</span>
+              <span class="tag tag--sage">systems</span>
+            </div>
+            <div class="meta">Nov 2, 2025 &middot; 8 min read</div>
+            <h3><a href="post.html">Designing config files people actually read</a></h3>
+            <p class="excerpt">Most config formats optimize for the machine. What if we treated the YAML or TOML file as a UI surface and applied the same care we give to dashboards?</p>
+          </article>
+
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+          <div class="sidebar-card">
+            <h4>About</h4>
+            <p>I build infrastructure and think about how systems shape the people who use them. Currently working on distributed data pipelines on the Pacific coast.</p>
+          </div>
+
+          <div class="sidebar-card">
+            <h4>Popular Tags</h4>
+            <div class="tag-list">
+              <span class="tag tag--sage">systems</span>
+              <span class="tag tag--link">design</span>
+              <span class="tag tag--coho">infra</span>
+              <span class="tag tag--default">notes</span>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <h4>Elsewhere</h4>
+            <div class="links-list">
+              <a href="#">GitHub</a>
+              <a href="#">Mastodon</a>
+              <a href="#">Letterboxd</a>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ─── Footer ──────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>&copy; 2026 Pacific</span>
+      <a href="#">RSS Feed</a>
+    </div>
+  </footer>
+
+</body>
+</html>
